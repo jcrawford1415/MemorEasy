@@ -1,6 +1,7 @@
 from .exceptions import InvalidInputFileError, ParseError
 from .validators import validate_input_file
 from bs4 import BeautifulSoup
+from pathlib import Path
 import re
 
 # =========================================================================== #
@@ -15,10 +16,10 @@ Raises:
 """
 
 
-def parse_html() -> str:
+def parse_html(file_path: Path = Path("./memories_history.html")) -> str:
     target_string = "<div id='mem-info-bar'"
 
-    valid_user_file = validate_input_file("./memories_history.html")
+    valid_user_file = validate_input_file(file_path)
 
     # Read through user file to find relevant image/video data and API links
     html_text = None

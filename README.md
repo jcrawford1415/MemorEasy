@@ -89,13 +89,14 @@
 
 This project is intended to provide a simplified and better-implemented approach for exporting Snapchat memories compared to the system provided by Snapchat and their Javascript implementation.
 
-When using MemorEasy, you can rapidly download your Memories from Snapchat's cloud to your computer, while also tagging them with their relevant metadata in the EXIF section. Snapchat does not provide imbedded metadata
+When using MemorEasy, you can rapidly download your Memories from Snapchat's cloud to your computer, while also tagging them with their relevant metadata in the EXIF section. Snapchat does not provide embedded metadata
 in the images from their servers, which is what makes importing with MemorEasy so important.
 
-Likewise, the script also saves filenames in an organized format of `YYYY-MM-DD-HHMMSS.ext` inside of a child directory named `./memories/` in the parent directory where the script is executed. No more dealing with
+Likewise, the script processes the media files in `./import/memories/` and writes the tagged originals and combined media to `./output/`. No more dealing with
 the naming conventions Snapchat employs with randomized SID values.
 
 Lastly, the script combines PNG layers back with their parent JPG/MP4 files to reflect how your Memories look inside of Snapchat itself. MemorEasy also saves a master JPG/MP4 file with no layers to preserve the original photo.
+Tagged originals, combined JPGs, combined MP4s, and unmatched media are saved in `./output/`. Imported files and ZIP archives remain unchanged.
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 
@@ -133,12 +134,8 @@ TODO Add built with images
       **NOTE:** This will not export your My Eyes Only folder. This must be done manually in the app.
     - Ensure that the date range you want selected is correct. We recommend toggling date selection off to query all Memories on your account if this is
       your first time exporting Memories and/or running this script.
-    - Next, you will be sent an email with a download link to a list of ZIP files (number of ZIPs depends on how many files you have). Download all of these files to the same location.
-    - Extract the first folder (the one with no number), this contains the oldest set of memories along with the necessary `memories_history.html` file.
-    - Now, extract the following ZIP files to the folder that was created when you extracted the first folder. This should put all of your downloaded memories
-      in one large file labeled "memories". You know you are doing this correctly if you are prompted about a duplicate file `memories.html`. You can just skip or overwrite, it doesn't matter.
-      ensure, however, that once all ZIPs have been extracted, you delete these HTML files and contain only JPG, MP4, or PNG files in the `memories` directory.
-    - Find the other folder labeled "html" and copy the file up a level so that the HTML file and the `memories` directory are both in the same parent directory.
+    - Download every ZIP file Snapchat provides. Create an `import/zips/` folder beside the MemorEasy executable or source files, then place all ZIPs there without extracting them.
+    - MemorEasy merges the `html/`, `json/`, and `memories/` contents into `import/`. Repeated identical files such as `memories.html` are skipped; conflicting files are reported without overwriting existing data. The ZIPs are left untouched.
     - Steps in video format can be found in [this video](https://youtu.be/ioA1UjJznxI). If you have any problems setting up, please open an issue.
 <!--2. Confirm that [Python](https://www.python.org/downloads/) is installed on your system.-->
 
@@ -156,7 +153,7 @@ TODO Add built with images
 3. Move the downloaded executable/binary to the folder or directory where you want the images to be downloaded
    - Windows Example: Move `MemorEasy.exe` to `C:\Users\username\Pictures\`
    - Linux/macOS Example: Move `MemorEasy-Linux` or `MemorEasy-macOS` to `~/Pictures/`
-4. Place the `memories_history.html` file and the `memories` directory from Step 1 in the same folder or directory as the executable/binary file
+4. Place all Snapchat ZIP files in an `import/zips/` folder beside the executable/binary file
 5. Continue down this page for instructions on running the program.
 
 ### Installation from Source (Advanced)
@@ -188,7 +185,7 @@ TODO Add built with images
      ```sh
      brew install ffmpeg exiftool
      ```
-5. Copy your `memories_history.html` file into the top level of the project directory
+5. Place all Snapchat ZIP files in `import/zips/` beside the project files. Previously extracted exports with `import/html/memories_history.html` and `import/memories/` are also supported.
 <p align="right">(<a href="#readme-top">back to top</a>)</p>
 
 ### Running MemorEasy
@@ -204,7 +201,7 @@ TODO Add built with images
       ```sh
       python3 script.py
       ```
-    - The script should output the progress of the downloads and will generate a `./memories/` directory that will contain all of the organized JPGs, MP4s, and folders with your images
+    - The script reads ZIP files from `./import/zips/`, organizes their HTML, JSON, and media contents under `./import/`, and saves processed media in `./output/`.
 3. **NOTE:** If exporting many memories, this may take some time. Go get a coffee :\)
 
 <!-- USAGE EXAMPLES -->

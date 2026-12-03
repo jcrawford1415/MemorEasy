@@ -5,7 +5,6 @@ from .exceptions import (
 from pathlib import Path
 from PIL import Image
 import subprocess
-import os
 
 # =========================================================================== #
 
@@ -27,14 +26,17 @@ Raises:
 
 
 def merge_jpg_with_overlay(
-        jpg_path: Path,
-        png_path: Path
-        ) -> Path:
+    jpg_path: Path,
+    png_path: Path,
+    output_dir: Path = Path("./output")
+) -> Path:
 
     if isinstance(jpg_path, str):
         jpg_path = Path(jpg_path)
     if isinstance(png_path, str):
         png_path = Path(png_path)
+    if isinstance(output_dir, str):
+        output_dir = Path(output_dir)
 
     # Check that files exist
     if not jpg_path.exists():
@@ -48,7 +50,8 @@ def merge_jpg_with_overlay(
             f"JPG filename must end with '-main.jpg', got: {jpg_path.name}"
         )
 
-    combined_path = jpg_path.parent / jpg_path.name.replace(
+    output_dir.mkdir(parents=True, exist_ok=True)
+    combined_path = output_dir / jpg_path.name.replace(
         "-main.jpg", "-combined.jpg"
     )
 
@@ -57,7 +60,7 @@ def merge_jpg_with_overlay(
             f"Combined image already exists: "
             f"{combined_path.name}, skipping merge"
         )
-        return
+        return combined_path
 
     try:
 
@@ -145,13 +148,6 @@ def merge_jpg_with_overlay(
             combined_path.unlink()  # Delete empty file
             raise ImageProcessingError("Combined image is empty")
 
-        try:
-            os.remove(png_path)
-        except OSError as e:
-            print(
-                f"Warning: Could not delete overlay PNG {png_path.name}: {e}"
-            )
-
         return combined_path
 
     except ImageProcessingError:
@@ -198,13 +194,16 @@ Raises:
 def merge_mp4_with_overlay(
         mp4_path: Path,
         png_path: Path,
-        ffmpeg_path: str) -> Path:
+    ffmpeg_path: str,
+    output_dir: Path = Path("./output")) -> Path:
 
     # Validate inputs are Path objects
     if isinstance(mp4_path, str):
         mp4_path = Path(mp4_path)
     if isinstance(png_path, str):
         png_path = Path(png_path)
+    if isinstance(output_dir, str):
+        output_dir = Path(output_dir)
 
     # Check files exist
     if not mp4_path.exists():
@@ -222,7 +221,8 @@ def merge_mp4_with_overlay(
             f"MP4 filename must end with '-main.mp4', got: {mp4_path.name}"
         )
 
-    combined_path = mp4_path.parent / mp4_path.name.replace(
+    output_dir.mkdir(parents=True, exist_ok=True)
+    combined_path = output_dir / mp4_path.name.replace(
         "-main.mp4", "-combined.mp4"
     )
 
@@ -280,14 +280,6 @@ def merge_mp4_with_overlay(
     if combined_path.stat().st_size == 0:
         combined_path.unlink()
         raise VideoProcessingError("Combined video is empty")
-
-    try:
-        os.remove(png_path)
-    except OSError as e:
-        print(
-            f"Warning: Could not delete overlay PNG "
-            f"{png_path.name}: {e}"
-        )
 
     return combined_path
 
